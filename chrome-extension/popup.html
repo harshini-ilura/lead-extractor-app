@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Lead Scraper</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>🎯 LinkedIn Lead Scraper</h2>
+            <p class="subtitle">Extract leads with cookie authentication</p>
+        </div>
+
+        <!-- Cookie Status -->
+        <div id="cookieStatus" class="status-card">
+            <div class="status-indicator">
+                <span class="dot" id="statusDot"></span>
+                <span id="statusText">Checking authentication...</span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="actions">
+            <button id="checkCookieBtn" class="btn btn-secondary">
+                🔍 Check Cookie
+            </button>
+            <button id="scrapeBtn" class="btn btn-primary" disabled>
+                📊 Scrape Current Page
+            </button>
+            <button id="scrapeAllBtn" class="btn btn-primary" disabled>
+                🚀 Scrape All Pages (Auto-scroll)
+            </button>
+            <button id="deepScrapeBtn" class="btn btn-warning" disabled style="margin-top: 10px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                🔍 Deep Scrape with Contact Info (SLOW)
+            </button>
+        </div>
+
+        <!-- Deep Scrape Settings -->
+        <div id="deepScrapeSettings" class="settings" style="display: none; background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 5px; margin-top: 10px;">
+            <p style="margin: 0 0 10px 0; font-size: 12px; color: #856404;">
+                ⚠️ Deep scrape visits each profile individually to extract contact info. Very slow (10-20s per profile). Risk of rate limiting!
+            </p>
+            <label for="maxProfilesToVisit">Max Profiles to Visit:</label>
+            <input type="number" id="maxProfilesToVisit" value="10" min="1" max="50" style="width: 60px;">
+        </div>
+
+        <!-- Settings -->
+        <div class="settings">
+            <label for="maxResults">Max Results:</label>
+            <input type="number" id="maxResults" value="50" min="10" max="1000">
+
+            <label>
+                <input type="checkbox" id="include1stDegree" checked>
+                Include 1st Degree Connections
+            </label>
+
+            <label>
+                <input type="checkbox" id="include2ndDegree" checked>
+                Include 2nd Degree Connections
+            </label>
+
+            <label>
+                <input type="checkbox" id="include3rdDegree" checked>
+                Include 3rd Degree Connections
+            </label>
+        </div>
+
+        <!-- Progress -->
+        <div id="progress" class="progress-card" style="display: none;">
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <p id="progressText">Scraping...</p>
+        </div>
+
+        <!-- Stats -->
+        <div id="stats" class="stats-card" style="display: none;">
+            <h3>Scraped Leads</h3>
+            <div class="stat-item">
+                <span>Total:</span>
+                <strong id="totalLeads">0</strong>
+            </div>
+            <div class="stat-item">
+                <span>1st Degree:</span>
+                <strong id="leads1st">0</strong>
+            </div>
+            <div class="stat-item">
+                <span>2nd Degree:</span>
+                <strong id="leads2nd">0</strong>
+            </div>
+            <div class="stat-item">
+                <span>3rd Degree:</span>
+                <strong id="leads3rd">0</strong>
+            </div>
+        </div>
+
+        <!-- Export -->
+        <div class="export-actions">
+            <button id="exportCsvBtn" class="btn btn-export" disabled>
+                💾 Export to CSV
+            </button>
+            <button id="clearDataBtn" class="btn btn-danger" disabled>
+                🗑️ Clear All Data
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>For internal use only • v1.0.0</p>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

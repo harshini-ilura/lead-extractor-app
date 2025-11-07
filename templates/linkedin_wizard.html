@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Wizard - Lead Extractor</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background:#f8f9fb; }
+    .wizard-card { max-width: 900px; margin: 40px auto; background:#fff; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.06); overflow:hidden; }
+    .wizard-header { background:linear-gradient(135deg,#0077b5,#004182); color:#fff; padding:24px 28px; }
+    .step { padding:24px 28px; border-top:1px solid #eef1f5; }
+    .pill { display:inline-block; padding:6px 12px; border-radius:999px; background:#e9f5ff; color:#0b5ed7; font-weight:600; font-size:.85rem; }
+    .muted { color:#6c757d; }
+    .btn-primary { background:#0077b5; border-color:#0077b5; }
+    .btn-primary:hover { background:#005e91; border-color:#005e91; }
+    .account-box { border:1px solid #e9ecef; border-radius:12px; padding:16px; display:flex; align-items:center; gap:14px; }
+    .avatar { width:44px; height:44px; border-radius:50%; background:#e9ecef; display:flex; align-items:center; justify-content:center; color:#6c757d; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wizard-card">
+    <div class="wizard-header d-flex justify-content-between align-items-center">
+      <div>
+        <div class="pill"><i class="fab fa-linkedin me-2"></i>LinkedIn Search Export</div>
+        <h4 class="mt-2 mb-0">Select account → Paste LinkedIn search URL</h4>
+      </div>
+      <a href="/app" class="btn btn-light btn-sm"><i class="fas fa-arrow-right me-1"></i>Skip to app</a>
+    </div>
+
+    <!-- Step 1: Confirm LinkedIn account -->
+    <div class="step">
+      <h6 class="text-uppercase text-muted mb-3">Step 1</h6>
+      <h5 class="mb-3">Select the LinkedIn account you want to use</h5>
+      <div id="accountSection" class="account-box">
+        <div class="avatar"><i class="fab fa-linkedin"></i></div>
+        <div class="flex-grow-1">
+          <div id="accountName" class="fw-semibold">Checking connection…</div>
+          <div class="muted" id="accountNote">Your session will stay connected for 30 days.</div>
+        </div>
+        <button id="disconnectBtn" class="btn btn-outline-danger btn-sm"><i class="fas fa-unlink me-1"></i>Disconnect</button>
+      </div>
+      <div id="notConnected" class="alert alert-info mt-3" style="display:none;">
+        <i class="fab fa-linkedin me-2"></i>Not connected. <a href="/" class="alert-link">Connect LinkedIn</a> to continue.
+      </div>
+    </div>
+
+    <!-- Step 2: Paste LinkedIn Search URL -->
+    <div class="step">
+      <h6 class="text-uppercase text-muted mb-3">Step 2</h6>
+      <h5 class="mb-3">Search to export</h5>
+      <form id="wizardForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Give your search a name</label>
+            <input id="searchName" class="form-control form-control-lg" placeholder="CEOs and founders in Paris" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Paste your LinkedIn Search URL</label>
+            <input id="linkedinSearchUrl" class="form-control form-control-lg mono" placeholder="https://www.linkedin.com/search/results/people/?keywords=..." required />
+            <div class="form-text"><a href="https://www.linkedin.com/" target="_blank">Open LinkedIn</a> and copy the people search URL here.</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <a href="/app" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back</a>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-play me-2"></i>Launch</button>
+        </div>
+      </form>
+
+      <div id="runStatus" class="mt-4" style="display:none;">
+        <div class="spinner-border text-primary me-2" role="status"><span class="visually-hidden">Loading…</span></div>
+        <span class="muted">Parsing LinkedIn search and extracting leads…</span>
+      </div>
+
+      <div id="results" class="mt-4" style="display:none;">
+        <div class="alert alert-success"><i class="fas fa-check-circle me-2"></i><span id="resultMsg"></span></div>
+        <a href="/app" class="btn btn-success"><i class="fas fa-table me-2"></i>View in app</a>
+      </div>
+
+      <div id="errorBox" class="alert alert-danger mt-4" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    async function checkConnection() {
+      try {
+        const res = await fetch('/api/linkedin-profile');
+        if (!res.ok) {
+          document.getElementById('notConnected').style.display = 'block';
+          document.getElementById('accountSection').style.display = 'none';
+          return;
+        }
+        const data = await res.json();
+        document.getElementById('accountName').textContent = (data.profile && (data.profile.localizedFirstName || data.profile.firstName) ? `${data.profile.localizedFirstName || data.profile.firstName}` : 'LinkedIn account connected');
+      } catch(e) {
+        document.getElementById('notConnected').style.display = 'block';
+        document.getElementById('accountSection').style.display = 'none';
+      }
+    }
+
+    document.getElementById('disconnectBtn').addEventListener('click', async () => {
+      await fetch('/api/linkedin-disconnect');
+      window.location.href = '/';
+    });
+
+    document.getElementById('wizardForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('linkedinSearchUrl').value.trim();
+      if (!url.includes('linkedin.com/search')) {
+        const err = document.getElementById('errorBox');
+        err.textContent = 'Please paste a valid LinkedIn people search URL.';
+        err.style.display = 'block';
+        return;
+      }
+      document.getElementById('errorBox').style.display = 'none';
+      document.getElementById('runStatus').style.display = 'inline-flex';
+      try {
+        const resp = await fetch('/api/parse-linkedin-search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ search_url: url, max_results: 25 })
+        });
+        const data = await resp.json();
+        document.getElementById('runStatus').style.display = 'none';
+        if (data.success) {
+          document.getElementById('results').style.display = 'block';
+          document.getElementById('resultMsg').textContent = `Found ${data.total_found} leads from your LinkedIn search.`;
+          // store results temporarily for the main app page
+          sessionStorage.setItem('leadsFromWizard', JSON.stringify(data.leads));
+        } else {
+          const err = document.getElementById('errorBox');
+          err.textContent = data.error || 'Failed to parse LinkedIn search.';
+          err.style.display = 'block';
+        }
+      } catch (e) {
+        document.getElementById('runStatus').style.display = 'none';
+        const err = document.getElementById('errorBox');
+        err.textContent = 'Network error while parsing LinkedIn search.';
+        err.style.display = 'block';
+      }
+    });
+
+    checkConnection();
+  </script>
+</body>
+</html>

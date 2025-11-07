@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Extractor Pro - LinkedIn Lead Extraction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-bg: #0f172a;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Modern Hero Section */
+        .hero-section {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 80px 0 120px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            font-weight: 400;
+            opacity: 0.95;
+            margin-bottom: 2rem;
+        }
+
+        /* Source Badges */
+        .source-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .source-badge.linkedin {
+            background: linear-gradient(135deg, #0077b5, #004182);
+            color: white;
+        }
+
+        .source-badge.google {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+        }
+
+        .source-badge.other {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        /* Modern Search Card */
+        .search-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl);
+            padding: 2.5rem;
+            margin-top: -80px;
+            position: relative;
+            z-index: 10;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 1rem 1.5rem;
+            border-radius: 12px 12px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--text-primary);
+            background: #f8fafc;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            background: transparent;
+            border-bottom: 3px solid #667eea;
+            font-weight: 600;
+        }
+
+        /* Modern Form Controls */
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Modern Buttons */
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Modern Lead Cards */
+        .lead-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .lead-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+            border-color: #667eea;
+        }
+
+        .lead-card h5 {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .lead-card .text-muted {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .contact-info {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .contact-info i {
+            width: 20px;
+            color: #667eea;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stats-card h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-card p {
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin: 0;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.3em;
+        }
+
+        /* Results Section */
+        .results-section {
+            margin-top: 3rem;
+            padding-bottom: 3rem;
+        }
+
+        /* Export Button */
+        .export-btn {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 2rem;
+            color: white;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            color: white;
+        }
+
+        /* Alert Styles */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .search-card {
+                padding: 1.5rem;
+                margin-top: -60px;
+            }
+
+            .stats-card h3 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="hero-title">
+                    <i class="fas fa-rocket me-3"></i>Lead Extractor Pro
+                </h1>
+                <p class="hero-subtitle">
+                    Find professional contacts with verified emails and phone numbers using LinkedIn and advanced search
+                </p>
+
+                <!-- LinkedIn Connection Status -->
+                <div id="linkedinStatus" class="mt-3">
+                    <div id="linkedinConnected" class="alert alert-success" style="display: none;">
+                        <i class="fab fa-linkedin me-2"></i>
+                        <strong>LinkedIn Connected!</strong> You can now use advanced LinkedIn search features.
+                        <button id="disconnectLinkedIn" class="btn btn-outline-danger btn-sm ms-2">
+                            <i class="fas fa-unlink me-1"></i>Disconnect
+                        </button>
+                    </div>
+                    <div id="linkedinNotConnected" class="alert alert-info" style="display: none;">
+                        <i class="fab fa-linkedin me-2"></i>
+                        <strong>LinkedIn Not Connected</strong> Connect your LinkedIn account for enhanced features.
+                        <a href="/auth/linkedin" class="btn btn-outline-primary btn-sm ms-2">
+                            <i class="fab fa-linkedin me-1"></i>Connect LinkedIn
+                        </a>
+                        <button id="showCookieInputBtn" class="btn btn-outline-secondary btn-sm ms-2">
+                            <i class="fas fa-cookie me-1"></i>Use Session Cookie
+                        </button>
+                    </div>
+
+                    <!-- Cookie-based Connection -->
+                    <div id="linkedinCookieSection" class="alert alert-warning mt-3" style="display: none;">
+                        <h6><i class="fas fa-cookie me-2"></i>LinkedIn Session Cookie Authentication</h6>
+                        <p class="small mb-2">For advanced scraping, paste your LinkedIn session cookie (li_at).</p>
+                        <div class="input-group mb-2">
+                            <input type="password" class="form-control" id="linkedinCookieInput" placeholder="Enter your li_at cookie value">
+                            <button class="btn btn-primary" id="saveCookieBtn">
+                                <i class="fas fa-save me-1"></i>Save Cookie
+                            </button>
+                        </div>
+                        <details class="small">
+                            <summary style="cursor: pointer;" class="text-primary">How to get your li_at cookie?</summary>
+                            <ol class="mt-2 mb-0">
+                                <li>Open LinkedIn in your browser and log in</li>
+                                <li>Press F12 to open Developer Tools</li>
+                                <li>Go to "Application" tab (Chrome) or "Storage" tab (Firefox)</li>
+                                <li>Click "Cookies" → "https://www.linkedin.com"</li>
+                                <li>Find the cookie named "li_at" and copy its value</li>
+                                <li>Paste it above and click "Save Cookie"</li>
+                            </ol>
+                        </details>
+                    </div>
+
+                    <div id="linkedinCookieConnected" class="alert alert-success" style="display: none;">
+                        <i class="fas fa-cookie me-2"></i>
+                        <strong>LinkedIn Cookie Active!</strong> Advanced scraping enabled.
+                        <button id="removeCookieBtn" class="btn btn-outline-danger btn-sm ms-2">
+                            <i class="fas fa-trash me-1"></i>Remove Cookie
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Card -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="search-card">
+                    <!-- Search Tabs -->
+                    <ul class="nav nav-tabs mb-4" id="searchTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="search-tab" data-bs-toggle="tab" data-bs-target="#search" type="button" role="tab">
+                                <i class="fas fa-search me-2"></i>Search Leads
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="linkedin-tab" data-bs-toggle="tab" data-bs-target="#linkedin" type="button" role="tab">
+                                <i class="fab fa-linkedin me-2"></i>LinkedIn URLs
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="search-linkedin-tab" data-bs-toggle="tab" data-bs-target="#search-linkedin" type="button" role="tab">
+                                <i class="fas fa-search me-2"></i>LinkedIn Search
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="searchTabContent">
+                        <!-- Search Leads Tab -->
+                        <div class="tab-pane fade show active" id="search" role="tabpanel">
+                            <form id="searchForm">
+                                <div class="row">
+                                    <div class="col-md-5 mb-3">
+                                        <label for="jobTitle" class="form-label">
+                                            <i class="fas fa-briefcase me-2"></i>Job Title
+                                        </label>
+                                        <input type="text" class="form-control form-control-lg" id="jobTitle" 
+                                               placeholder="e.g., Software Engineer, Marketing Manager" required>
+                                    </div>
+                                    <div class="col-md-5 mb-3">
+                                        <label for="location" class="form-label">
+                                            <i class="fas fa-map-marker-alt me-2"></i>Location
+                                        </label>
+                                        <input type="text" class="form-control form-control-lg" id="location" 
+                                               placeholder="e.g., San Francisco, New York, Remote" required>
+                                    </div>
+                                    <div class="col-md-2 mb-3">
+                                        <label for="maxResults" class="form-label">
+                                            <i class="fas fa-list me-2"></i>Max Results
+                                        </label>
+                                        <select class="form-select form-select-lg" id="maxResults">
+                                            <option value="15">15</option>
+                                            <option value="30">30</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                                        <i class="fas fa-search me-2"></i>Extract Leads
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- LinkedIn URLs Tab -->
+                        <div class="tab-pane fade" id="linkedin" role="tabpanel">
+                            <form id="linkedinForm">
+                                <div class="mb-3">
+                                    <label for="linkedinUrls" class="form-label">
+                                        <i class="fab fa-linkedin me-2"></i>LinkedIn Profile URLs
+                                    </label>
+                                    <textarea class="form-control form-control-lg" id="linkedinUrls" rows="6" 
+                                              placeholder="Enter LinkedIn profile URLs (one per line):&#10;https://linkedin.com/in/johnsmith&#10;https://linkedin.com/in/sarahjohnson" required></textarea>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="linkedinMaxResults" class="form-label">
+                                            <i class="fas fa-list me-2"></i>Max Results
+                                        </label>
+                                        <select class="form-select form-select-lg" id="linkedinMaxResults">
+                                            <option value="10">10</option>
+                                            <option value="20">20</option>
+                                            <option value="50">50</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                                            <i class="fab fa-linkedin me-2"></i>Parse LinkedIn Profiles
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- LinkedIn Search Tab -->
+                        <div class="tab-pane fade" id="search-linkedin" role="tabpanel">
+                            <form id="linkedinSearchForm">
+                                <div class="mb-3">
+                                    <label for="linkedinSearchUrl" class="form-label">
+                                        <i class="fas fa-link me-2"></i>LinkedIn Search URL
+                                    </label>
+                                    <input type="url" class="form-control form-control-lg" id="linkedinSearchUrl" 
+                                           placeholder="https://linkedin.com/search/results/people/?keywords=software%20engineer" required>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="linkedinSearchMaxResults" class="form-label">
+                                            <i class="fas fa-list me-2"></i>Max Results
+                                        </label>
+                                        <select class="form-select form-select-lg" id="linkedinSearchMaxResults">
+                                            <option value="10">10</option>
+                                            <option value="20">20</option>
+                                            <option value="50">50</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                                            <i class="fas fa-search me-2"></i>Parse Search Results
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="loading-spinner text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Searching for leads... This may take a few moments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="container results-section">
+        <div class="row">
+            <div class="col-12">
+                <div id="resultsContainer" style="display: none;">
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="stats-card">
+                                <h3 id="totalLeads">0</h3>
+                                <p>Total Leads Found</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stats-card">
+                                <h3 id="totalEmails">0</h3>
+                                <p>Emails Extracted</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stats-card">
+                                <h3 id="totalPhones">0</h3>
+                                <p>Phone Numbers</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Button -->
+                    <div class="row mb-4">
+                        <div class="col-12 text-center">
+                            <button id="exportBtn" class="btn export-btn">
+                                <i class="fas fa-download me-2"></i>Export to CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Leads Grid -->
+                    <div class="row" id="leadsGrid">
+                        <!-- Leads will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Alert -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div id="errorAlert" class="alert alert-danger" style="display: none;" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span id="errorMessage"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentLeads = [];
+        let linkedinConnected = false;
+        // Check LinkedIn connection status on page load
+        window.addEventListener('load', async function() {
+            
+            // Check OAuth connection
+            try {
+                const response = await fetch('/api/linkedin-profile');
+                if (response.ok) {
+                    linkedinConnected = true;
+                    document.getElementById('linkedinConnected').style.display = 'block';
+                    document.getElementById('linkedinNotConnected').style.display = 'none';
+                } else {
+                    linkedinConnected = false;
+                    const cookieResponse = await fetch('/api/linkedin-cookie-status');
+                    if (cookieResponse.ok) {
+                        const cookieData = await cookieResponse.json();
+                        if (cookieData.connected) {
+                            document.getElementById('linkedinNotConnected').style.display = 'none';
+                            document.getElementById('linkedinCookieConnected').style.display = 'block';
+                        } else {
+                            document.getElementById('linkedinNotConnected').style.display = 'block';
+                        }
+                    } else {
+                        document.getElementById('linkedinNotConnected').style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                linkedinConnected = false;
+                document.getElementById('linkedinNotConnected').style.display = 'block';
+            }
+
+            // Activate specific tab from URL params
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const tab = params.get('tab');
+                if (tab) {
+                    const trigger = document.getElementById(tab + '-tab');
+                    if (trigger) {
+                        const tabObj = new bootstrap.Tab(trigger);
+                        tabObj.show();
+                    }
+                }
+            } catch (e) {}
+        });
+
+        // Search Form Handler
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const jobTitle = document.getElementById('jobTitle').value.trim();
+            const location = document.getElementById('location').value.trim();
+            const maxResults = parseInt(document.getElementById('maxResults').value);
+
+            if (!jobTitle || !location) {
+                showError('Please fill in both job title and location fields.');
+                return;
+            }
+
+            document.querySelector('.loading-spinner').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('errorAlert').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/extract-leads', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        job_title: jobTitle,
+                        location: location,
+                        max_results: maxResults
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentLeads = data.leads;
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'An error occurred while extracting leads.');
+                }
+            } catch (error) {
+                showError('Network error. Please check your connection and try again.');
+                console.error('Error:', error);
+            } finally {
+                document.querySelector('.loading-spinner').style.display = 'none';
+            }
+        });
+
+        // LinkedIn URL form handler
+        document.getElementById('linkedinForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const linkedinUrls = document.getElementById('linkedinUrls').value.trim();
+            const maxResults = parseInt(document.getElementById('linkedinMaxResults').value);
+            
+            if (!linkedinUrls) {
+                showError('Please enter LinkedIn profile URLs.');
+                return;
+            }
+            
+            const urlList = linkedinUrls.split('\n').map(url => url.trim()).filter(url => url.length > 0);
+            
+            if (urlList.length === 0) {
+                showError('Please enter valid LinkedIn profile URLs.');
+                return;
+            }
+            
+            document.querySelector('.loading-spinner').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('errorAlert').style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/parse-linkedin-urls', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        linkedin_urls: urlList,
+                        max_results: maxResults
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentLeads = data.leads;
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'An error occurred while parsing LinkedIn profiles.');
+                }
+            } catch (error) {
+                showError('Network error. Please check your connection and try again.');
+                console.error('Error:', error);
+            } finally {
+                document.querySelector('.loading-spinner').style.display = 'none';
+            }
+        });
+
+        // LinkedIn Search form handler
+        document.getElementById('linkedinSearchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const searchUrl = document.getElementById('linkedinSearchUrl').value.trim();
+            const maxResults = parseInt(document.getElementById('linkedinSearchMaxResults').value);
+            
+            if (!searchUrl || !searchUrl.includes('linkedin.com/search')) {
+                showError('Please enter a valid LinkedIn search URL.');
+                return;
+            }
+            
+            document.querySelector('.loading-spinner').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('errorAlert').style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/parse-linkedin-search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        search_url: searchUrl,
+                        max_results: maxResults
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentLeads = data.leads;
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'An error occurred while parsing LinkedIn search results.');
+                }
+            } catch (error) {
+                showError('Network error. Please check your connection and try again.');
+                console.error('Error:', error);
+            } finally {
+                document.querySelector('.loading-spinner').style.display = 'none';
+            }
+        });
+
+        // LinkedIn disconnect handler
+        document.getElementById('disconnectLinkedIn')?.addEventListener('click', async function() {
+            try {
+                const response = await fetch('/api/linkedin-disconnect');
+                if (response.ok) {
+                    linkedinConnected = false;
+                    document.getElementById('linkedinConnected').style.display = 'none';
+                    document.getElementById('linkedinNotConnected').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error disconnecting LinkedIn:', error);
+            }
+        });
+
+        // Cookie handlers
+        document.getElementById('showCookieInputBtn')?.addEventListener('click', function() {
+            document.getElementById('linkedinCookieSection').style.display = 'block';
+        });
+
+        document.getElementById('saveCookieBtn')?.addEventListener('click', async function() {
+            const cookieValue = document.getElementById('linkedinCookieInput').value.trim();
+            if (!cookieValue) {
+                alert('Please enter your LinkedIn session cookie (li_at)');
+                return;
+            }
+            try {
+                const response = await fetch('/api/linkedin-cookie', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ li_at: cookieValue })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('linkedinCookieSection').style.display = 'none';
+                    document.getElementById('linkedinNotConnected').style.display = 'none';
+                    document.getElementById('linkedinCookieConnected').style.display = 'block';
+                    document.getElementById('linkedinCookieInput').value = '';
+                    alert('LinkedIn cookie saved successfully!');
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to save cookie'));
+                }
+            } catch (error) {
+                console.error('Error saving cookie:', error);
+                alert('Error saving cookie. Please try again.');
+            }
+        });
+
+        document.getElementById('removeCookieBtn')?.addEventListener('click', async function() {
+            if (!confirm('Are you sure you want to remove the LinkedIn session cookie?')) return;
+            try {
+                const response = await fetch('/api/linkedin-cookie', { method: 'DELETE' });
+                if (response.ok) {
+                    document.getElementById('linkedinCookieConnected').style.display = 'none';
+                    document.getElementById('linkedinNotConnected').style.display = 'block';
+                    alert('LinkedIn cookie removed successfully.');
+                }
+            } catch (error) {
+                console.error('Error removing cookie:', error);
+            }
+        });
+
+        function displayResults(data) {
+            const leads = data.leads;
+            
+            document.getElementById('totalLeads').textContent = leads.length;
+            document.getElementById('totalEmails').textContent = leads.filter(lead => lead.email).length;
+            document.getElementById('totalPhones').textContent = leads.filter(lead => lead.phone).length;
+            
+            const leadsGrid = document.getElementById('leadsGrid');
+            leadsGrid.innerHTML = '';
+            
+            if (leads.length === 0) {
+                leadsGrid.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No leads found for the specified criteria. Try adjusting your search parameters.
+                        </div>
+                    </div>
+                `;
+            } else {
+                leads.forEach(lead => {
+                    const leadCard = createLeadCard(lead);
+                    leadsGrid.appendChild(leadCard);
+                });
+            }
+            
+            document.getElementById('resultsContainer').style.display = 'block';
+            document.getElementById('resultsContainer').classList.add('fade-in');
+        }
+
+        function createLeadCard(lead) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 col-lg-4 mb-3';
+            
+            const sourceClass = getSourceClass(lead.source);
+            
+            col.innerHTML = `
+                <div class="lead-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="mb-0">${lead.name}</h5>
+                        <span class="source-badge ${sourceClass}">${lead.source}</span>
+                    </div>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-briefcase me-1"></i>${lead.title}
+                    </p>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-building me-1"></i>${lead.company}
+                    </p>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-map-marker-alt me-1"></i>${lead.location}
+                    </p>
+                    <div class="contact-info">
+                        ${lead.email ? `<div class="mb-1"><i class="fas fa-envelope"></i>${lead.email}</div>` : ''}
+                        ${lead.phone ? `<div class="mb-1"><i class="fas fa-phone"></i>${lead.phone}</div>` : ''}
+                        ${lead.linkedin_url ? `<div><i class="fab fa-linkedin"></i><a href="${lead.linkedin_url}" target="_blank" class="text-decoration-none">LinkedIn Profile</a></div>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            return col;
+        }
+
+        function getSourceClass(source) {
+            const sourceLower = source.toLowerCase();
+            if (sourceLower.includes('apollo')) return 'apollo';
+            if (sourceLower.includes('linkedin')) return 'linkedin';
+            if (sourceLower.includes('google')) return 'google';
+            return 'other';
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorAlert').style.display = 'block';
+        }
+
+        // Export functionality
+        document.getElementById('exportBtn').addEventListener('click', async function() {
+            if (currentLeads.length === 0) {
+                showError('No leads to export.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/export-csv', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ leads: currentLeads })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const blob = new Blob([data.csv_content], { type: 'text/csv' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = data.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    showError(data.error || 'Error exporting leads.');
+                }
+            } catch (error) {
+                showError('Error exporting leads. Please try again.');
+                console.error('Export error:', error);
+            }
+        });
+    </script>
+</body>
+</html>
